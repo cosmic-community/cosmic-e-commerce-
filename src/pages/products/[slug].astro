@@ -1,14 +1,15 @@
-// src/pages/products/[slug].astro
 ---
+// src/pages/products/[slug].astro
 import Layout from '../../layouts/Layout.astro'
 import StarRating from '../../components/StarRating.astro'
 import ReviewCard from '../../components/ReviewCard.astro'
 import { getProducts, getProductBySlug, getReviewsByProduct } from '../../lib/cosmic'
+import type { Product, Review } from '../../types'
 
 export async function getStaticPaths() {
   const products = await getProducts()
   
-  return products.map((product) => ({
+  return products.map((product: Product) => ({
     params: { slug: product.slug },
   }))
 }
@@ -22,7 +23,7 @@ if (!product) {
 
 const reviews = await getReviewsByProduct(product.id)
 const averageRating = reviews.length > 0
-  ? reviews.reduce((acc, r) => acc + parseInt(r.metadata.rating.key, 10), 0) / reviews.length
+  ? reviews.reduce((acc: number, r: Review) => acc + parseInt(r.metadata.rating.key, 10), 0) / reviews.length
   : 0
 
 // Parse markdown description (simple version)
@@ -64,7 +65,7 @@ const descriptionHtml = product.metadata.description
             </div>
             {product.metadata.images.length > 1 && (
               <div class="grid grid-cols-4 gap-4">
-                {product.metadata.images.slice(0, 4).map((image, index) => (
+                {product.metadata.images.slice(0, 4).map((image, index: number) => (
                   <div class="aspect-square rounded-lg overflow-hidden bg-secondary-100">
                     <img 
                       src={`${image.imgix_url}?w=300&h=300&fit=crop&auto=format,compress`}
@@ -146,7 +147,7 @@ const descriptionHtml = product.metadata.description
           Customer Reviews ({reviews.length})
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {reviews.map((review) => (
+          {reviews.map((review: Review) => (
             <ReviewCard review={review} />
           ))}
         </div>

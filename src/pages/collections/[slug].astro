@@ -1,13 +1,14 @@
-// src/pages/collections/[slug].astro
 ---
+// src/pages/collections/[slug].astro
 import Layout from '../../layouts/Layout.astro'
 import ProductCard from '../../components/ProductCard.astro'
 import { getCollections, getCollectionBySlug, getProductsByCollection } from '../../lib/cosmic'
+import type { Collection, Product } from '../../types'
 
 export async function getStaticPaths() {
   const collections = await getCollections()
   
-  return collections.map((collection) => ({
+  return collections.map((collection: Collection) => ({
     params: { slug: collection.slug },
   }))
 }
@@ -65,7 +66,7 @@ const imageUrl = collection.metadata.featured_image
 
     {products.length > 0 ? (
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {products.map((product) => (
+        {products.map((product: Product) => (
           <ProductCard product={product} />
         ))}
       </div>
