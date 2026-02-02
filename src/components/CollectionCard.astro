@@ -1,0 +1,44 @@
+---
+import type { Collection } from '../types'
+
+export interface Props {
+  collection: Collection
+  productCount?: number
+}
+
+const { collection, productCount = 0 } = Astro.props
+const imageUrl = collection.metadata.featured_image
+  ? `${collection.metadata.featured_image.imgix_url}?w=800&h=500&fit=crop&auto=format,compress`
+  : 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&h=500&fit=crop&auto=format'
+---
+
+<a href={`/collections/${collection.slug}`} class="group block">
+  <div class="relative rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300">
+    <div class="aspect-video overflow-hidden">
+      <img 
+        src={imageUrl}
+        alt={collection.metadata.name}
+        width="400"
+        height="250"
+        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        loading="lazy"
+      />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+    <div class="absolute bottom-0 left-0 right-0 p-6">
+      <h3 class="text-xl font-bold text-white mb-1">
+        {collection.metadata.name}
+      </h3>
+      {collection.metadata.description && (
+        <p class="text-white/80 text-sm line-clamp-2">
+          {collection.metadata.description}
+        </p>
+      )}
+      {productCount > 0 && (
+        <p class="text-white/60 text-sm mt-2">
+          {productCount} {productCount === 1 ? 'product' : 'products'}
+        </p>
+      )}
+    </div>
+  </div>
+</a>

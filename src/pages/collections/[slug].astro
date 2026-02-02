@@ -1,0 +1,81 @@
+// src/pages/collections/[slug].astro
+---
+import Layout from '../../layouts/Layout.astro'
+import ProductCard from '../../components/ProductCard.astro'
+import { getCollections, getCollectionBySlug, getProductsByCollection } from '../../lib/cosmic'
+
+export async function getStaticPaths() {
+  const collections = await getCollections()
+  
+  return collections.map((collection) => ({
+    params: { slug: collection.slug },
+  }))
+}
+
+const { slug } = Astro.params
+const collection = await getCollectionBySlug(slug as string)
+
+if (!collection) {
+  return Astro.redirect('/404')
+}
+
+const products = await getProductsByCollection(collection.id)
+const imageUrl = collection.metadata.featured_image
+  ? `${collection.metadata.featured_image.imgix_url}?w=1920&h=400&fit=crop&auto=format,compress`
+  : 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920&h=400&fit=crop&auto=format'
+---
+
+<Layout title={collection.metadata.name} description={collection.metadata.description || `Browse products in ${collection.metadata.name}`}>
+  <!-- Hero -->
+  <section class="relative">
+    <div class="h-64 md:h-80 overflow-hidden">
+      <img 
+        src={imageUrl}
+        alt={collection.metadata.name}
+        class="w-full h-full object-cover"
+      />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+    <div class="absolute bottom-0 left-0 right-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+      <nav class="mb-4">
+        <ol class="flex items-center gap-2 text-sm text-white/70">
+          <li><a href="/" class="hover:text-white">Home</a></li>
+          <li>/</li>
+          <li class="text-white font-medium">{collection.metadata.name}</li>
+        </ol>
+      </nav>
+      <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">
+        {collection.metadata.name}
+      </h1>
+      {collection.metadata.description && (
+        <p class="text-white/80 max-w-2xl">
+          {collection.metadata.description}
+        </p>
+      )}
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex items-center justify-between mb-8">
+      <p class="text-secondary-600">
+        {products.length} {products.length === 1 ? 'product' : 'products'}
+      </p>
+    </div>
+
+    {products.length > 0 ? (
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {products.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-16">
+        <p class="text-secondary-500 text-lg">No products in this collection yet.</p>
+        <a href="/products" class="text-primary-600 hover:text-primary-700 font-medium mt-2 inline-block">
+          View All Products
+        </a>
+      </div>
+    )}
+  </section>
+</Layout>
